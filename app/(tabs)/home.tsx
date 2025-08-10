@@ -1,6 +1,5 @@
 import { View, Text, FlatList, Image, TouchableOpacity, StatusBar, Dimensions } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-
+import{ Ionicons } from "@expo/vector-icons";
 const { width } = Dimensions.get('window');
 
 // Enhanced mockPosts data with more engaging content

@@ -7,7 +7,6 @@ import { StyleSheet, Text, TouchableOpacity, View, ScrollView } from 'react-nati
 interface User {
   id: string;
   name: string;
-  isAdmin: boolean;
 }
 
 // Interface for liked post
@@ -27,7 +26,6 @@ const LikesScreen: React.FC<LikesScreenProps> = ({
   user = {
     id: '1',
     name: 'User',
-    isAdmin: false,
   },
   posts = [],
 }) => {
@@ -43,40 +41,22 @@ const LikesScreen: React.FC<LikesScreenProps> = ({
               <Ionicons name="arrow-back" size={24} color="#8c58b1ff" />
             </TouchableOpacity>
           </Link>
-          <Text style={styles.headerTitle}>
-            {user.isAdmin ? 'All Likes (Admin)' : 'Your Likes'}
-          </Text>
+          <Text style={styles.headerTitle}>Your Likes</Text>
           <View style={styles.spacer} />
         </View>
 
         <View style={styles.content}>
-          <Text style={styles.title}>
-            {user.isAdmin ? 'All User Likes' : 'Your Likes'}
-          </Text>
-          
-          {user.isAdmin ? (
-            // Admin view - shows all likes across all posts
-            posts.length > 0 ? (
-              posts.map(post => (
-                <View key={post.id} style={styles.postItem}>
-                  <Text style={styles.postTitle}>{post.title}</Text>
-                  <Text>Likes: {post.likedBy.length}</Text>
-                </View>
-              ))
-            ) : (
-              <Text>No posts available.</Text>
-            )
+          {likedPosts.length > 0 ? (
+            likedPosts.map(post => (
+              <View key={post.id} style={styles.postItem}>
+                <Text style={styles.postTitle}>{post.title}</Text>
+                <Text style={styles.likeCount}>
+                  {post.likedBy.length} {post.likedBy.length === 1 ? 'like' : 'likes'}
+                </Text>
+              </View>
+            ))
           ) : (
-            // Regular user view - shows only their liked posts
-            likedPosts.length > 0 ? (
-              likedPosts.map(post => (
-                <View key={post.id} style={styles.postItem}>
-                  <Text style={styles.postTitle}>{post.title}</Text>
-                </View>
-              ))
-            ) : (
-              <Text>Posts you've liked will appear here.</Text>
-            )
+            <Text style={styles.emptyMessage}>Posts you've liked will appear here.</Text>
           )}
         </View>
       </View>
@@ -84,23 +64,11 @@ const LikesScreen: React.FC<LikesScreenProps> = ({
   );
 };
 
-// Styles with TypeScript interface
-interface Styles {
-  container: object;
-  header: object;
-  backButton: object;
-  headerTitle: object;
-  spacer: object;
-  content: object;
-  title: object;
-  postItem: object;
-  postTitle: object;
-}
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingTop: 50,
+    backgroundColor: '#fff',
   },
   header: {
     flexDirection: 'row',
@@ -126,25 +94,31 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 10,
+    padding: 20,
   },
   postItem: {
     padding: 15,
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
-    width: '100%',
+    marginBottom: 10,
+    backgroundColor: '#f9f9f9',
+    borderRadius: 8,
   },
   postTitle: {
     fontSize: 16,
     fontWeight: '600',
     color: '#444',
+    marginBottom: 5,
+  },
+  likeCount: {
+    fontSize: 14,
+    color: '#666',
+  },
+  emptyMessage: {
+    fontSize: 16,
+    color: '#666',
+    textAlign: 'center',
+    marginTop: 20,
   },
 });
 

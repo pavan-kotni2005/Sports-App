@@ -4,6 +4,7 @@ import { createMaterialTopTabNavigator } from '@react-navigation/material-top-ta
 import TournamentOngoingScreen from './ongoing';
 import UpcomingScreen from './upcoming';
 import CompletedScreen from './completed';
+import Adminupcoming from './adminupcoming';
 import AdminOngoing from './adminongoing';
 import Coachupcoming from './coachupcoming';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -79,6 +80,7 @@ const CricketScreen = () => {
           }}
         >
           <Tab.Screen name="Ongoing" component={AdminOngoing} />
+          <Tab.Screen name="Upcoming" component={Adminupcoming} />
           {/* <Tab.Screen name="Upcoming" component={Coachupcoming} /> */}
           <Tab.Screen name="Completed" component={CompletedScreen} />
         </Tab.Navigator>

@@ -4,7 +4,6 @@ import {
   ScrollView, Animated, KeyboardAvoidingView, Platform, Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter } from 'expo-router';
 
 const router = useRouter();
@@ -18,6 +17,13 @@ interface InputFieldProps {
   placeholder: string; value: string; onChangeText: (text: string) => void;
   secureTextEntry?: boolean; keyboardType?: 'default' | 'email-address';
   multiline?: boolean; icon?: string; animationDelay?: number;
+}
+
+interface RadioButtonProps {
+  options: string[];
+  selectedValue: string;
+  onSelect: (value: string) => void;
+  animationDelay?: number;
 }
 
 const FloatingShape: React.FC<{ delay: number; size: number; top: string; left: string }> = ({ delay, size, top, left }) => {
@@ -47,6 +53,49 @@ const FloatingShape: React.FC<{ delay: number; size: number; top: string; left: 
         ]
       }
     ]} />
+  );
+};
+
+const RadioButton: React.FC<RadioButtonProps> = ({ options, selectedValue, onSelect, animationDelay = 0 }) => {
+  const animatedValue = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(animatedValue, { toValue: 1, duration: 600, delay: animationDelay, useNativeDriver: true }).start();
+  }, []);
+
+  return (
+    <Animated.View style={[styles.radioContainer, {
+      transform: [{ translateX: animatedValue.interpolate({ inputRange: [0, 1], outputRange: [-50, 0] }) }],
+      opacity: animatedValue
+    }]}>
+      <View style={styles.radioHeader}>
+        <Text style={styles.radioLabel}>Select Role</Text>
+        <Text style={styles.inputIcon}>👤</Text>
+      </View>
+      <View style={styles.radioOptions}>
+        {options.map((option) => (
+          <TouchableOpacity
+            key={option}
+            style={styles.radioOption}
+            onPress={() => onSelect(option)}
+            activeOpacity={0.7}
+          >
+            <View style={[
+              styles.radioCircle,
+              selectedValue === option && styles.radioCircleSelected
+            ]}>
+              {selectedValue === option && <View style={styles.radioInner} />}
+            </View>
+            <Text style={[
+              styles.radioText,
+              selectedValue === option && styles.radioTextSelected
+            ]}>
+              {option}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </Animated.View>
   );
 };
 
@@ -100,8 +149,8 @@ const SignupScreen: React.FC = () => {
   };
 
   const handleSignup = async () => {
-    if (!formData.fullName || !formData.email || !formData.password) {
-      Alert.alert('Error', 'Please fill in all required fields');
+    if (!formData.fullName || !formData.email || !formData.password || !formData.role) {
+      Alert.alert('Error', 'Please fill in all required fields including role selection');
       return;
     }
     setIsLoading(true);
@@ -121,10 +170,11 @@ const SignupScreen: React.FC = () => {
     { placeholder: 'Email', key: 'email', icon: '📧', keyboardType: 'email-address' },
     { placeholder: 'Password', key: 'password', icon: '🔒', secureTextEntry: true },
     { placeholder: 'Game/Sport', key: 'sport', icon: '⚽' },
-    { placeholder: 'Your Role in the Game (e.g., Striker, Point Guard)', key: 'role', icon: '🎯' },
     { placeholder: 'City', key: 'city', icon: '📍' },
     { placeholder: 'Bio', key: 'bio', icon: '✍️', multiline: true }
   ];
+
+  const roleOptions = ['User', 'Coach', 'Admin'];
 
   return (
     <SafeAreaView style={styles.container}>
@@ -158,14 +208,13 @@ const SignupScreen: React.FC = () => {
                 />
               ))}
 
-              <TouchableOpacity style={styles.dateButton} onPress={() => setShowDatePicker(true)}>
-                <Text style={styles.dateButtonText}>{formData.dateOfBirth.toLocaleDateString()}</Text>
-                <Text style={styles.inputIcon}>📅</Text>
-              </TouchableOpacity>
+              <RadioButton
+                options={roleOptions}
+                selectedValue={formData.role}
+                onSelect={(value) => updateFormData('role', value)}
+                animationDelay={600}
+              />
 
-              {showDatePicker && (
-                <DateTimePicker value={formData.dateOfBirth} mode="date" display="default" onChange={handleDateChange} />
-              )}
 
               <Animated.View style={[styles.buttonContainer, { transform: [{ scale: buttonAnimation }] }]}>
                 <TouchableOpacity style={styles.signupButton} onPress={handleSignup} disabled={isLoading}>
@@ -202,6 +251,19 @@ const styles = StyleSheet.create({
   input: { backgroundColor: '#FAFAFA', borderWidth: 2, borderColor: '#E5E7EB', borderRadius: 16, paddingHorizontal: 20, paddingVertical: 16, fontSize: 16, fontWeight: '400', color: '#374151' },
   multilineInput: { height: 80, textAlignVertical: 'top' },
   inputIcon: { position: 'absolute', right: 16, top: 16, fontSize: 18 },
+  
+  // Radio Button Styles
+  radioContainer: { marginBottom: 20 },
+  radioHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  radioLabel: { fontSize: 16, fontWeight: '500', color: '#374151' },
+  radioOptions: { backgroundColor: '#FAFAFA', borderWidth: 2, borderColor: '#E5E7EB', borderRadius: 16, padding: 16 },
+  radioOption: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4 },
+  radioCircle: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#D1D5DB', marginRight: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
+  radioCircleSelected: { borderColor: '#667eea', backgroundColor: '#667eea' },
+  radioInner: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFFFFF' },
+  radioText: { fontSize: 16, color: '#6B7280', fontWeight: '400' },
+  radioTextSelected: { color: '#667eea', fontWeight: '500' },
+  
   dateButton: { backgroundColor: '#FAFAFA', borderWidth: 2, borderColor: '#E5E7EB', borderRadius: 16, paddingHorizontal: 20, paddingVertical: 16, marginBottom: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   dateButtonText: { fontSize: 16, color: '#374151', fontWeight: '400' },
   buttonContainer: { marginTop: 20, marginBottom: 30 },

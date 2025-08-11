@@ -3,10 +3,12 @@ import { View, Text, Dimensions, Platform } from 'react-native';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import OngoingScreen from './ongoing';
 import CompletedScreen from './completed';
+import Adminupcoming from './adminupcoming';
 import Adminongoing from './adminongoing';
 import Coachupcoming from './coachupcoming';
 
 import { LinearGradient } from 'expo-linear-gradient';
+import { Stack } from 'expo-router';
 
 const { width } = Dimensions.get('window');
 const Tab = createMaterialTopTabNavigator();
@@ -79,6 +81,7 @@ const CricketScreen = () => {
           }}
         >
           <Tab.Screen name="Ongoing" component={Adminongoing} />
+          <Tab.Screen name="Upcoming" component={Adminupcoming} />
           {/* <Tab.Screen name="Upcoming" component={Coachupcoming} /> */}
           <Tab.Screen name="Completed" component={CompletedScreen} />
 

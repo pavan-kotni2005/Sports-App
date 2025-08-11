@@ -8,7 +8,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 interface User {
   id: string;
   name: string;
-  isAdmin: boolean;
   savedPosts: string[]; // Array of post IDs
 }
 
@@ -17,7 +16,6 @@ interface Post {
   title: string;
   content: string;
   author: string;
-  isPublic: boolean;
 }
 
 interface Collection {
@@ -29,17 +27,25 @@ interface Collection {
 
 interface SavedScreenProps {
   currentUser: User;
-  allUsers?: User[];
   allPosts?: Post[];
   allCollections?: Collection[];
 }
 
 const SavedScreen: React.FC<SavedScreenProps> = ({
   currentUser,
-  allUsers = [],
   allPosts = [],
   allCollections = []
 }) => {
+  if (!currentUser) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Text style={{ padding: 20, color: 'red' }}>
+          Error: No user data found.
+        </Text>
+      </SafeAreaView>
+    );
+  }
+
   // Get saved posts for current user
   const savedPosts = allPosts.filter(post => 
     currentUser.savedPosts.includes(post.id)
@@ -50,13 +56,6 @@ const SavedScreen: React.FC<SavedScreenProps> = ({
     collection => collection.owner === currentUser.id
   );
 
-  // Admin view - get all saved posts across all users
-  const allSavedPosts = currentUser.isAdmin
-    ? allPosts.filter(post => 
-        allUsers.some(user => user.savedPosts.includes(post.id))
-      )
-    : [];
-
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView>
@@ -66,96 +65,51 @@ const SavedScreen: React.FC<SavedScreenProps> = ({
               <Ionicons name="arrow-back" size={24} color="#8c58b1ff" />
             </TouchableOpacity>
           </Link>
-          <Text style={styles.title}>
-            {currentUser.isAdmin ? 'All Saved Content (Admin)' : 'Saved'}
-          </Text>
+          <Text style={styles.title}>Saved</Text>
           <View style={styles.spacer} />
         </View>
 
         <View style={styles.content}>
-          {currentUser.isAdmin ? (
-            // ADMIN VIEW
-            <>
-              <Text style={styles.sectionTitle}>All Saved Posts Across Users</Text>
-              {allSavedPosts.length > 0 ? (
-                <FlatList
-                  data={allSavedPosts}
-                  scrollEnabled={false}
-                  renderItem={({ item }) => (
-                    <View style={styles.itemContainer}>
-                      <Text style={styles.itemTitle}>{item.title}</Text>
-                      <Text style={styles.itemSubtitle}>
-                        Saved by: {allUsers.filter(user => 
-                          user.savedPosts.includes(item.id)
-                        ).length} users
-                      </Text>
-                    </View>
-                  )}
-                  keyExtractor={item => item.id}
-                />
-              ) : (
-                <Text>No saved posts found across users.</Text>
+          <Text style={styles.sectionTitle}>Your Saved Posts</Text>
+          {savedPosts.length > 0 ? (
+            <FlatList
+              data={savedPosts}
+              scrollEnabled={false}
+              renderItem={({ item }) => (
+                <View style={styles.itemContainer}>
+                  <Text style={styles.itemTitle}>{item.title}</Text>
+                  <Text style={styles.itemSubtitle}>By: {item.author}</Text>
+                </View>
               )}
-            </>
+              keyExtractor={item => item.id}
+            />
           ) : (
-            // USER VIEW
-            <>
-              <Text style={styles.sectionTitle}>Your Saved Posts</Text>
-              {savedPosts.length > 0 ? (
-                <FlatList
-                  data={savedPosts}
-                  scrollEnabled={false}
-                  renderItem={({ item }) => (
-                    <View style={styles.itemContainer}>
-                      <Text style={styles.itemTitle}>{item.title}</Text>
-                      <Text style={styles.itemSubtitle}>By: {item.author}</Text>
-                    </View>
-                  )}
-                  keyExtractor={item => item.id}
-                />
-              ) : (
-                <Text>You haven't saved any posts yet.</Text>
-              )}
+            <Text style={styles.emptyText}>You haven't saved any posts yet.</Text>
+          )}
 
-              <Text style={[styles.sectionTitle, { marginTop: 20 }]}>Your Collections</Text>
-              {userCollections.length > 0 ? (
-                <FlatList
-                  data={userCollections}
-                  scrollEnabled={false}
-                  renderItem={({ item }) => (
-                    <View style={styles.itemContainer}>
-                      <Text style={styles.itemTitle}>{item.name}</Text>
-                      <Text style={styles.itemSubtitle}>
-                        {item.posts.length} posts
-                      </Text>
-                    </View>
-                  )}
-                  keyExtractor={item => item.id}
-                />
-              ) : (
-                <Text>You haven't created any collections yet.</Text>
+          <Text style={[styles.sectionTitle, { marginTop: 20 }]}>Your Collections</Text>
+          {userCollections.length > 0 ? (
+            <FlatList
+              data={userCollections}
+              scrollEnabled={false}
+              renderItem={({ item }) => (
+                <View style={styles.itemContainer}>
+                  <Text style={styles.itemTitle}>{item.name}</Text>
+                  <Text style={styles.itemSubtitle}>
+                    {item.posts.length} {item.posts.length === 1 ? 'post' : 'posts'}
+                  </Text>
+                </View>
               )}
-            </>
+              keyExtractor={item => item.id}
+            />
+          ) : (
+            <Text style={styles.emptyText}>You haven't created any collections yet.</Text>
           )}
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 };
-
-// Styles with TypeScript interface
-interface Styles {
-  container: object;
-  header: object;
-  backButton: object;
-  title: object;
-  spacer: object;
-  content: object;
-  sectionTitle: object;
-  itemContainer: object;
-  itemTitle: object;
-  itemSubtitle: object;
-}
 
 const styles = StyleSheet.create({
   container: {
@@ -209,8 +163,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
   },
+  emptyText: {
+    color: '#666',
+    fontStyle: 'italic',
+    marginBottom: 15,
+  },
 });
-
-
 
 export default SavedScreen;

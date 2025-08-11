@@ -1,7 +1,7 @@
 import { Product, useStore ,useCartStore} from '@/store'; // Zustand store to get dynamic products
 import { useLocalSearchParams } from 'expo-router';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import mockProducts from '../data/mockproducts';
+import mockProducts from '@/app/data/mockproducts'; // Static mock products data
 
 export default function ProductDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();

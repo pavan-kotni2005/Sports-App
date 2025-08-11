@@ -1,10 +1,11 @@
-import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import type { RouteProp } from '@react-navigation/native';
+import { Tabs } from 'expo-router';
 
 export default function Layout() {
   return (
     <Tabs
-      screenOptions={({ route }) => ({
+      screenOptions={({ route }: { route: RouteProp<Record<string, object | undefined>, string> }) => ({
         headerShown: false,
         tabBarActiveTintColor: '#B57EDC',
         tabBarInactiveTintColor: '#888',
@@ -13,26 +14,25 @@ export default function Layout() {
           borderTopColor: '#eee',
           height: 60,
         },
-        tabBarIcon: ({ color, size }) => {
+        tabBarIcon: ({ color, size, focused }: { color: string; size: number; focused: boolean }) => {
           const icons = {
-            home: 'home-outline',
-            messages: 'chatbubble-ellipses-outline',
-            Tournament: 'trophy-outline',
-            stores: 'cart-outline',
-            profile: 'person-outline',
+            home: focused ? 'home' : 'home-outline',
+            messages: focused ? 'chatbubble-ellipses' : 'chatbubble-ellipses-outline',
+            Tournament: focused ? 'trophy' : 'trophy-outline',
+            stores: focused ? 'cart' : 'cart-outline',
+            profile: focused ? 'person' : 'person-outline',
           };
 
           const iconName = icons[route.name as keyof typeof icons] || 'ellipse-outline';
-
-          return <Ionicons name={iconName as any} size={size} color={color} />;
+          return <Ionicons name={iconName as any} size={size} color={color} />; // <-- type assertion
         },
       })}
     >
-      <Tabs.Screen name="home" options={{ title: 'Home' ,headerShown:false}} />
-      <Tabs.Screen name="messages" options={{ title: 'Messages' ,headerShown:false}} />
-      <Tabs.Screen name="Tournament" options={{ title: 'Tournament',headerShown:false }} />
-      <Tabs.Screen name="stores" options={{ title: 'Stores',headerShown:false }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile',headerShown:false }} />
+      <Tabs.Screen name="home" options={{ title: 'Home' }} />
+      <Tabs.Screen name="messages" options={{ title: 'Messages' }} />
+      <Tabs.Screen name="Tournament" options={{ title: 'Tournament' }} />
+      <Tabs.Screen name="stores" options={{ title: 'Stores' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
     </Tabs>
   );
 }

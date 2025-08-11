@@ -1,6 +1,9 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
+    
+    "jsx": "react-native",
+    "types": ["react-native"],
     "strict": true,
     "paths": {
       "@/*": [
@@ -15,4 +18,5 @@
     "expo-env.d.ts",
     "nativewind-env.d.ts"
   ]
+
 }

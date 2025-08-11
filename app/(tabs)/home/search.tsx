@@ -67,6 +67,7 @@ export default function SearchScreen() {
           placeholder="Search by username..."
           placeholderTextColor="#999"
           value={query}
+          autoFocus= {true}
           onChangeText={setQuery}
           style={{
             flex: 1,

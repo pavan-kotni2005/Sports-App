@@ -19,7 +19,7 @@ export default function Layout() {
             home: focused ? 'home' : 'home-outline',
             messages: focused ? 'chatbubble-ellipses' : 'chatbubble-ellipses-outline',
             Tournament: focused ? 'trophy' : 'trophy-outline',
-            stores: focused ? 'cart' : 'cart-outline',
+            store: focused ? 'cart' : 'cart-outline',
             profile: focused ? 'person' : 'person-outline',
           };
 
@@ -31,7 +31,7 @@ export default function Layout() {
       <Tabs.Screen name="home" options={{ title: 'Home' }} />
       <Tabs.Screen name="messages" options={{ title: 'Messages' }} />
       <Tabs.Screen name="Tournament" options={{ title: 'Tournament' }} />
-      <Tabs.Screen name="stores" options={{ title: 'Stores' }} />
+      <Tabs.Screen name="store" options={{ title: 'Stores' }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
     </Tabs>
   );

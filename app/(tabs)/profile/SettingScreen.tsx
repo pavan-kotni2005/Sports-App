@@ -1,6 +1,6 @@
 // app/(tabs)/profile/SettingScreen.tsx
 import { Feather, Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import React from 'react';
 import { ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -117,7 +117,7 @@ const SettingScreen = () => {
       {/* Log Out Button */}
       <TouchableOpacity 
         style={styles.logoutButton} 
-        onPress={() => console.log('Logout')}
+        onPress={() => router.push('/(auth)/signin')}
       >
         <Text style={styles.logoutText}>Log Out</Text>
       </TouchableOpacity>

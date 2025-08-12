@@ -1,279 +1,312 @@
-import React, { useState, useRef, useEffect } from 'react';
-import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView,
-  ScrollView, Animated, KeyboardAvoidingView, Platform, Alert,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image, ScrollView, Alert } from 'react-native';
+import React, { useState } from 'react';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useNavigation } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 
-const router = useRouter();
-
 interface FormData {
-  fullName: string; username: string; email: string; password: string;
-  sport: string; role: string; dateOfBirth: Date; city: string; bio: string;
+  fullName: string;
+  username: string;
+  email: string;
+  password: string;
+  role: string;
+  game: string;
+  gamerole: string;
+  dob: Date;
+  city: string;
+  bio: string;
 }
 
-interface InputFieldProps {
-  placeholder: string; value: string; onChangeText: (text: string) => void;
-  secureTextEntry?: boolean; keyboardType?: 'default' | 'email-address';
-  multiline?: boolean; icon?: string; animationDelay?: number;
-}
-
-interface RadioButtonProps {
-  options: string[];
-  selectedValue: string;
-  onSelect: (value: string) => void;
-  animationDelay?: number;
-}
-
-const FloatingShape: React.FC<{ delay: number; size: number; top: string; left: string }> = ({ delay, size, top, left }) => {
-  const animatedValue = useRef(new Animated.Value(0)).current;
-  
-  useEffect(() => {
-    const animate = () => {
-      Animated.loop(Animated.sequence([
-        Animated.timing(animatedValue, { toValue: 1, duration: 3000, useNativeDriver: true }),
-        Animated.timing(animatedValue, { toValue: 0, duration: 3000, useNativeDriver: true }),
-      ])).start();
-    };
-    setTimeout(animate, delay);
-  }, []);
-
-  return (
-    <Animated.View style={[
-      styles.floatingShape,
-      {
-        width: size,
-        height: size,
-        top: top as any,
-        left: left as any,
-        transform: [
-          { translateY: animatedValue.interpolate({ inputRange: [0, 1], outputRange: [0, -20] }) },
-          { rotate: animatedValue.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) }
-        ]
-      }
-    ]} />
-  );
-};
-
-const RadioButton: React.FC<RadioButtonProps> = ({ options, selectedValue, onSelect, animationDelay = 0 }) => {
-  const animatedValue = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.timing(animatedValue, { toValue: 1, duration: 600, delay: animationDelay, useNativeDriver: true }).start();
-  }, []);
-
-  return (
-    <Animated.View style={[styles.radioContainer, {
-      transform: [{ translateX: animatedValue.interpolate({ inputRange: [0, 1], outputRange: [-50, 0] }) }],
-      opacity: animatedValue
-    }]}>
-      <View style={styles.radioHeader}>
-        <Text style={styles.radioLabel}>Select Role</Text>
-        <Text style={styles.inputIcon}>👤</Text>
-      </View>
-      <View style={styles.radioOptions}>
-        {options.map((option) => (
-          <TouchableOpacity
-            key={option}
-            style={styles.radioOption}
-            onPress={() => onSelect(option)}
-            activeOpacity={0.7}
-          >
-            <View style={[
-              styles.radioCircle,
-              selectedValue === option && styles.radioCircleSelected
-            ]}>
-              {selectedValue === option && <View style={styles.radioInner} />}
-            </View>
-            <Text style={[
-              styles.radioText,
-              selectedValue === option && styles.radioTextSelected
-            ]}>
-              {option}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-    </Animated.View>
-  );
-};
-
-const InputField: React.FC<InputFieldProps> = ({ placeholder, value, onChangeText, secureTextEntry = false, keyboardType = 'default', multiline = false, icon, animationDelay = 0 }) => {
-  const animatedValue = useRef(new Animated.Value(0)).current;
-  const scaleValue = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    Animated.timing(animatedValue, { toValue: 1, duration: 600, delay: animationDelay, useNativeDriver: true }).start();
-  }, []);
-
-  const handleFocus = () => Animated.spring(scaleValue, { toValue: 1.02, useNativeDriver: true }).start();
-  const handleBlur = () => Animated.spring(scaleValue, { toValue: 1, useNativeDriver: true }).start();
-
-  return (
-    <Animated.View style={[styles.inputContainer, {
-      transform: [
-        { translateX: animatedValue.interpolate({ inputRange: [0, 1], outputRange: [-50, 0] }) },
-        { scale: scaleValue }
-      ],
-      opacity: animatedValue
-    }]}>
-      <TextInput
-        style={[styles.input, multiline && styles.multilineInput]}
-        placeholder={placeholder} placeholderTextColor="#9CA3AF" value={value}
-        onChangeText={onChangeText} secureTextEntry={secureTextEntry} keyboardType={keyboardType}
-        multiline={multiline} numberOfLines={multiline ? 3 : 1} onFocus={handleFocus} onBlur={handleBlur}
-      />
-      {icon && <Text style={styles.inputIcon}>{icon}</Text>}
-    </Animated.View>
-  );
-};
-
-const SignupScreen: React.FC = () => {
+const SignupScreen = () => {
+  const router = useRouter();
+  const navigation = useNavigation();
   const [formData, setFormData] = useState<FormData>({
-    fullName: '', username: '', email: '', password: '', sport: '', role: '', dateOfBirth: new Date(), city: '', bio: ''
+    fullName: '',
+    username: '',
+    email: '',
+    password: '',
+    role: 'player',
+    game: '',
+    gamerole: '',
+    dob: new Date(),
+    city: '',
+    bio: '',
   });
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const titleAnimation = useRef(new Animated.Value(0)).current;
-  const buttonAnimation = useRef(new Animated.Value(1)).current;
 
-  useEffect(() => {
-    Animated.timing(titleAnimation, { toValue: 1, duration: 1000, useNativeDriver: true }).start();
-  }, []);
+  const handleChange = (field: keyof FormData, value: string) => {
+    setFormData({ ...formData, [field]: value });
+  };
 
-  const updateFormData = (key: keyof FormData, value: string | Date) => setFormData(prev => ({ ...prev, [key]: value }));
   const handleDateChange = (event: any, selectedDate?: Date) => {
     setShowDatePicker(false);
-    if (selectedDate) updateFormData('dateOfBirth', selectedDate);
+    if (selectedDate) {
+      setFormData({ ...formData, dob: selectedDate });
+    }
   };
 
-  const handleSignup = async () => {
-    if (!formData.fullName || !formData.email || !formData.password || !formData.role) {
-      Alert.alert('Error', 'Please fill in all required fields including role selection');
+  const handleSignUp = async () => {
+    if (!formData.username || !formData.email || !formData.password) {
+      Alert.alert("Error", "Please fill username, email and password.");
       return;
     }
+
     setIsLoading(true);
-    Animated.sequence([
-      Animated.timing(buttonAnimation, { toValue: 0.95, duration: 100, useNativeDriver: true }),
-      Animated.timing(buttonAnimation, { toValue: 1, duration: 100, useNativeDriver: true })
-    ]).start();
-    setTimeout(() => {
+    try {
+      const dob = formData.dob;
+      const formattedDob = `${dob.getFullYear()}-${String(dob.getMonth() + 1).padStart(2, '0')}-${String(dob.getDate()).padStart(2, '0')}`;
+      
+      const dataToSend = {
+        ...formData,
+        dob: formattedDob,
+      };
+
+      const response = await fetch("http://192.168.1.101:8082/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(dataToSend),
+      });
+
+      if (response.ok) {
+        const responseData = await response.text();
+        Alert.alert("Registration successful", "You can now sign in.");
+        router.push('/signin');
+      } else {
+        const errorText = await response.text();
+        Alert.alert("Registration failed", errorText);
+      }
+    } catch (error) {
+      console.error("Error during registration:", error);
+      Alert.alert("Error", "Something went wrong during registration");
+    } finally {
       setIsLoading(false);
-      Alert.alert('Success', 'Account created successfully!');
-    }, 2000);
+    }
   };
 
-  const inputFields = [
-    { placeholder: 'Full Name', key: 'fullName', icon: '👤' },
-    { placeholder: 'Username', key: 'username', icon: '@' },
-    { placeholder: 'Email', key: 'email', icon: '📧', keyboardType: 'email-address' },
-    { placeholder: 'Password', key: 'password', icon: '🔒', secureTextEntry: true },
-    { placeholder: 'Game/Sport', key: 'sport', icon: '⚽' },
-    { placeholder: 'City', key: 'city', icon: '📍' },
-    { placeholder: 'Bio', key: 'bio', icon: '✍️', multiline: true }
-  ];
-
-  const roleOptions = ['User', 'Coach', 'Admin'];
+  const GradientButton = ({ 
+    label, 
+    onPress,
+    disabled = false 
+  }: {
+    label: string;
+    onPress: () => void;
+    disabled?: boolean;
+  }) => (
+    <TouchableOpacity 
+      onPress={onPress} 
+      disabled={disabled}
+      style={[styles.buttonContainer, disabled && styles.buttonDisabled]}
+    >
+      <LinearGradient 
+        colors={disabled ? ['#cccccc', '#999999'] : ['#667eea', '#764ba2']}
+        style={styles.buttonGradient}
+      >
+        <Text style={styles.buttonText}>{label}</Text>
+      </LinearGradient>
+    </TouchableOpacity>
+  );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <LinearGradient colors={['#667eea', '#764ba2']} style={styles.gradient}>
-        <FloatingShape delay={0} size={80} top="15%" left="10%" />
-        <FloatingShape delay={2000} size={120} top="60%" left="75%" />
-        <FloatingShape delay={4000} size={60} top="80%" left="20%" />
-
-        <KeyboardAvoidingView style={styles.keyboardAvoid} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-          <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            <View style={styles.formContainer}>
-              <Animated.View style={[styles.header, {
-                transform: [{ scale: titleAnimation.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }],
-                opacity: titleAnimation
-              }]}>
-                <Text style={styles.logo}>SportConnect</Text>
-                <Text style={styles.subtitle}>Connect with athletes worldwide</Text>
-              </Animated.View>
-
-              {inputFields.map((field, index) => (
-                <InputField
-                  key={field.key}
-                  placeholder={field.placeholder}
-                  value={formData[field.key as keyof FormData] as string}
-                  onChangeText={(text) => updateFormData(field.key as keyof FormData, text)}
-                  icon={field.icon}
-                  animationDelay={(index + 1) * 100}
-                  {...(field.keyboardType && { keyboardType: field.keyboardType as any })}
-                  {...(field.secureTextEntry && { secureTextEntry: true })}
-                  {...(field.multiline && { multiline: true })}
-                />
-              ))}
-
-              <RadioButton
-                options={roleOptions}
-                selectedValue={formData.role}
-                onSelect={(value) => updateFormData('role', value)}
-                animationDelay={600}
-              />
-
-
-              <Animated.View style={[styles.buttonContainer, { transform: [{ scale: buttonAnimation }] }]}>
-                <TouchableOpacity style={styles.signupButton} onPress={handleSignup} disabled={isLoading}>
-                  <LinearGradient colors={['#667eea', '#764ba2']} style={styles.buttonGradient}>
-                    <Text style={styles.buttonText}>{isLoading ? 'Creating Account...' : 'Sign Up'}</Text>
-                  </LinearGradient>
-                </TouchableOpacity>
-              </Animated.View>
-
-              <View style={styles.signInContainer}>
-                <Text style={styles.signInText}>Already have an account? </Text>
-                <TouchableOpacity onPress={() => router.push('/(auth)/signin')}>
-                  <Text style={styles.signInLink}>Sign In</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </LinearGradient>
-    </SafeAreaView>
+    <LinearGradient colors={['#667eea', '#764ba2']} style={styles.gradient}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.formContainer}>
+          <Text style={styles.title}>Join SportConnect</Text>
+          
+          <TextInput
+            style={styles.input}
+            placeholder="Full Name"
+            placeholderTextColor="#9CA3AF"
+            value={formData.fullName}
+            onChangeText={(text) => handleChange('fullName', text)}
+          />
+          
+          <TextInput
+            style={styles.input}
+            placeholder="Username"
+            placeholderTextColor="#9CA3AF"
+            value={formData.username}
+            onChangeText={(text) => handleChange('username', text)}
+            autoCapitalize="none"
+          />
+          
+          <TextInput
+            style={styles.input}
+            placeholder="Email"
+            placeholderTextColor="#9CA3AF"
+            value={formData.email}
+            onChangeText={(text) => handleChange('email', text)}
+            keyboardType="email-address"
+            autoCapitalize="none"
+          />
+          
+          <TextInput
+            style={styles.input}
+            placeholder="Password"
+            placeholderTextColor="#9CA3AF"
+            value={formData.password}
+            onChangeText={(text) => handleChange('password', text)}
+            secureTextEntry
+          />
+          
+          <TextInput
+            style={styles.input}
+            placeholder="Game/Sport"
+            placeholderTextColor="#9CA3AF"
+            value={formData.game}
+            onChangeText={(text) => handleChange('game', text)}
+          />
+          
+          <TextInput
+            style={styles.input}
+            placeholder="Your Role in the Game "
+            placeholderTextColor="#9CA3AF"
+            value={formData.gamerole}
+            onChangeText={(text) => handleChange('gamerole', text)}
+          />
+          
+          <TouchableOpacity 
+            style={styles.input} 
+            onPress={() => setShowDatePicker(true)}
+          >
+            <Text style={styles.dateText}>{formData.dob.toLocaleDateString()}</Text>
+          </TouchableOpacity>
+          
+          {showDatePicker && (
+            <DateTimePicker
+              value={formData.dob}
+              mode="date"
+              display="default"
+              onChange={handleDateChange}
+            />
+          )}
+          
+          <TextInput
+            style={styles.input}
+            placeholder="City"
+            placeholderTextColor="#9CA3AF"
+            value={formData.city}
+            onChangeText={(text) => handleChange('city', text)}
+          />
+          
+          <TextInput
+            style={[styles.input, styles.bioInput]}
+            placeholder="Bio"
+            placeholderTextColor="#9CA3AF"
+            value={formData.bio}
+            onChangeText={(text) => handleChange('bio', text)}
+            multiline
+          />
+          
+          <GradientButton
+            label={isLoading ? "Creating Account..." : "Sign Up"}
+            onPress={handleSignUp}
+            disabled={isLoading}
+          />
+          
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>Already have an account? </Text>
+            <TouchableOpacity onPress={() => router.push('/signin')}>
+              <Text style={styles.footerLink}>Sign In</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </ScrollView>
+    </LinearGradient>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  gradient: { flex: 1 },
-  keyboardAvoid: { flex: 1 },
-  scrollContent: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 40 },
-  formContainer: { backgroundColor: 'rgba(255, 255, 255, 0.95)', borderRadius: 24, padding: 30, shadowColor: '#000', shadowOffset: { width: 0, height: 20 }, shadowOpacity: 0.1, shadowRadius: 40, elevation: 20 },
-  header: { alignItems: 'center', marginBottom: 40 },
-  logo: { fontSize: 32, fontWeight: '800', color: '#667eea', marginBottom: 8, letterSpacing: -1 },
-  subtitle: { fontSize: 16, color: '#6B7280', fontWeight: '400' },
-  inputContainer: { marginBottom: 20, position: 'relative' },
-  input: { backgroundColor: '#FAFAFA', borderWidth: 2, borderColor: '#E5E7EB', borderRadius: 16, paddingHorizontal: 20, paddingVertical: 16, fontSize: 16, fontWeight: '400', color: '#374151' },
-  multilineInput: { height: 80, textAlignVertical: 'top' },
-  inputIcon: { position: 'absolute', right: 16, top: 16, fontSize: 18 },
-  
-  // Radio Button Styles
-  radioContainer: { marginBottom: 20 },
-  radioHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  radioLabel: { fontSize: 16, fontWeight: '500', color: '#374151' },
-  radioOptions: { backgroundColor: '#FAFAFA', borderWidth: 2, borderColor: '#E5E7EB', borderRadius: 16, padding: 16 },
-  radioOption: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4 },
-  radioCircle: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#D1D5DB', marginRight: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
-  radioCircleSelected: { borderColor: '#667eea', backgroundColor: '#667eea' },
-  radioInner: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFFFFF' },
-  radioText: { fontSize: 16, color: '#6B7280', fontWeight: '400' },
-  radioTextSelected: { color: '#667eea', fontWeight: '500' },
-  
-  dateButton: { backgroundColor: '#FAFAFA', borderWidth: 2, borderColor: '#E5E7EB', borderRadius: 16, paddingHorizontal: 20, paddingVertical: 16, marginBottom: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  dateButtonText: { fontSize: 16, color: '#374151', fontWeight: '400' },
-  buttonContainer: { marginTop: 20, marginBottom: 30 },
-  signupButton: { borderRadius: 16, overflow: 'hidden', shadowColor: '#667eea', shadowOffset: { width: 0, height: 15 }, shadowOpacity: 0.4, shadowRadius: 30, elevation: 15 },
-  buttonGradient: { paddingVertical: 18, alignItems: 'center' },
-  buttonText: { color: 'white', fontSize: 18, fontWeight: '600' },
-  signInContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
-  signInText: { color: '#6B7280', fontSize: 15 },
-  signInLink: { color: '#667eea', fontSize: 15, fontWeight: '600' },
-  floatingShape: { position: 'absolute', backgroundColor: 'rgba(255, 255, 255, 0.1)', borderRadius: 50 },
+  gradient: {
+    flex: 1,
+  },
+  container: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    padding: 20,
+  },
+  formContainer: {
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    borderRadius: 24,
+    padding: 30,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 20 },
+    shadowOpacity: 0.1,
+    shadowRadius: 40,
+    elevation: 20,
+  },
+  logo: {
+    width: 120,
+    height: 120,
+    alignSelf: 'center',
+    marginBottom: 20,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '800',
+    marginBottom: 20,
+    textAlign: 'center',
+    color: '#667eea',
+  },
+  input: {
+    height: 50,
+    borderWidth: 2,
+    borderColor: '#E5E7EB',
+    borderRadius: 16,
+    paddingHorizontal: 20,
+    marginBottom: 15,
+    backgroundColor: '#FAFAFA',
+    fontSize: 16,
+    color: '#374151',
+  },
+  dateText: {
+    color: '#374151',
+  },
+  bioInput: {
+    height: 100,
+    textAlignVertical: 'top',
+  },
+  buttonContainer: {
+    borderRadius: 16,
+    overflow: 'hidden',
+    marginTop: 10,
+    shadowColor: '#667eea',
+    shadowOffset: { width: 0, height: 15 },
+    shadowOpacity: 0.4,
+    shadowRadius: 30,
+    elevation: 15,
+  },
+  buttonDisabled: {
+    opacity: 0.7,
+  },
+  buttonGradient: {
+    paddingVertical: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonText: {
+    color: 'white',
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 20,
+  },
+  footerText: {
+    color: '#6B7280',
+    fontSize: 15,
+  },
+  footerLink: {
+    color: '#667eea',
+    fontSize: 15,
+    fontWeight: '600',
+  },
 });
+
 
 export default SignupScreen;
